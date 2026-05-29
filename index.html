@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stanley Oduor — Software Engineer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:      #0d1117;
+    --bg2:     #161b22;
+    --bg3:     #1c2128;
+    --border:  #30363d;
+    --accent:  #58a6ff;
+    --accent2: #3d8bfd;
+    --green:   #3fb950;
+    --purple:  #a371f7;
+    --orange:  #ffa657;
+    --text:    #e6edf3;
+    --muted:   #8b949e;
+    --card:    #21262d;
+    --radius:  10px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Animated background blobs ─────────────────────────────────── */
+  .bg-blobs {
+    position: fixed; inset: 0; z-index: -1;
+    overflow: hidden; pointer-events: none;
+  }
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(90px); opacity: .055;
+    animation: drift linear infinite alternate;
+  }
+  .blob-1 { width: 700px; height: 700px; background: var(--accent);   top: -250px; left: -200px; animation-duration: 28s; }
+  .blob-2 { width: 550px; height: 550px; background: var(--purple);   top: 45%;   right: -180px; animation-duration: 22s; animation-delay: -9s; }
+  .blob-3 { width: 450px; height: 450px; background: var(--green);    bottom: -120px; left: 32%; animation-duration: 33s; animation-delay: -16s; }
+  @keyframes drift {
+    0%   { transform: translate(0,0) scale(1); }
+    33%  { transform: translate(35px,-25px) scale(1.06); }
+    66%  { transform: translate(-25px,35px) scale(.94); }
+    100% { transform: translate(20px,12px) scale(1.03); }
+  }
+
+  /* ── Nav ─────────────────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,17,23,.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 58px;
+    animation: slideDown .5s ease both;
+  }
+  @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .nav-logo { font-weight: 700; font-size: 1rem; color: var(--text); letter-spacing: .5px; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 1.6rem; list-style: none; }
+  .nav-links a { color: var(--muted); font-size: .875rem; transition: color .2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); text-decoration: none; }
+  .nav-cta {
+    background: var(--accent); color: #0d1117 !important;
+    padding: .35rem .9rem; border-radius: 6px;
+    font-weight: 600; font-size: .8rem !important; transition: background .2s !important;
+  }
+  .nav-cta:hover { background: var(--accent2) !important; }
+  .nav-burger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: .4rem .3rem;
+    z-index: 1002;
+  }
+  .nav-burger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: transform .3s ease, opacity .25s ease;
+  }
+  .nav-burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-burger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 998;
+    backdrop-filter: blur(3px);
+  }
+  .nav-overlay.show { display: block; }
+
+  /* ── Hero ───────────────────────────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 5rem 2rem 3rem; position: relative; overflow: hidden;
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 3rem; align-items: center;
+    max-width: 1100px; width: 100%;
+  }
+  .hero-left { animation: enterLeft .9s ease .15s both; }
+  .hero-right { animation: enterRight .9s ease .3s both; }
+  @keyframes enterLeft  { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  @keyframes enterRight { from { opacity: 0; transform: translateX( 40px); } to { opacity: 1; transform: none; } }
+
+  /* Profile avatar */
+  .profile-avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 800; color: #0d1117;
+    margin-bottom: 1.4rem; position: relative; user-select: none;
+    animation: avatarPop .7s cubic-bezier(.175,.885,.32,1.275) .5s both;
+  }
+  @keyframes avatarPop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+  .profile-avatar::before {
+    content: ""; position: absolute; inset: -7px; border-radius: 50%;
+    border: 2px solid var(--accent); opacity: .45;
+    animation: pulseRing 2.6s ease-out infinite;
+  }
+  .profile-avatar::after {
+    content: ""; position: absolute; inset: -14px; border-radius: 50%;
+    border: 1.5px solid var(--accent); opacity: .18;
+    animation: pulseRing 2.6s ease-out infinite .6s;
+  }
+  @keyframes pulseRing {
+    0%   { transform: scale(.9);  opacity: .45; }
+    70%  { transform: scale(1.12); opacity: 0; }
+    100% { transform: scale(1.12); opacity: 0; }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.3);
+    color: var(--green); padding: .3rem .8rem; border-radius: 20px;
+    font-size: .78rem; font-weight: 600; margin-bottom: 1.2rem; letter-spacing: .4px;
+  }
+  .badge-dot {
+    width: 7px; height: 7px; background: var(--green); border-radius: 50%;
+    animation: blink 1.6s ease infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .2; } }
+
+  h1 { font-size: clamp(2rem,5vw,3rem); font-weight: 800; line-height: 1.1; margin-bottom: .3rem; }
+  .hero-role {
+    font-size: clamp(.95rem,2vw,1.15rem); font-weight: 600;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: .9rem; letter-spacing: .3px;
+  }
+  .hero-tagline { font-size: .95rem; color: var(--muted); margin-bottom: 1.5rem; max-width: 460px; line-height: 1.65; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .5rem;
+    padding: .65rem 1.4rem; border-radius: var(--radius);
+    font-weight: 600; font-size: .875rem; transition: all .25s;
+    cursor: pointer; border: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0d1117;
+    box-shadow: 0 4px 16px rgba(88,166,255,.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(88,166,255,.5); text-decoration: none; color: #0d1117; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { background: var(--bg3); text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .btn-download {
+    background: rgba(63,185,80,.1); color: var(--green);
+    border: 1px solid rgba(63,185,80,.3);
+  }
+  .btn-download:hover { background: rgba(63,185,80,.2); text-decoration: none; color: var(--green); transform: translateY(-2px); border-color: var(--green); }
+
+  /* ── CV Download card ────────────────────────────────────────────── */
+  .cv-download-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.6rem;
+    gap: 1rem; flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .cv-download-bar:hover { border-color: var(--green); }
+  .cv-dl-info { display: flex; align-items: center; gap: 1rem; }
+  .cv-dl-icon {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.25);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--green); font-size: .95rem; flex-shrink: 0;
+  }
+  .cv-dl-title { font-weight: 600; font-size: .9rem; color: var(--text); }
+  .cv-dl-meta { font-size: .78rem; color: var(--muted); margin-top: .1rem; }
+
+  /* Code card */
+  .hero-code {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    font-family: "SF Mono", Consolas, "Cascadia Code", monospace; font-size: .8rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(88,166,255,.06);
+    transition: transform .35s, box-shadow .35s;
+  }
+  .hero-code:hover { transform: translateY(-5px) rotate(.4deg); box-shadow: 0 30px 72px rgba(0,0,0,.6), 0 0 0 1px rgba(88,166,255,.2); }
+  .code-bar {
+    background: var(--bg3); padding: .6rem 1rem;
+    display: flex; align-items: center; gap: .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; } .dot-y { background: #febc2e; } .dot-g { background: #28c840; }
+  .code-file { margin-left: auto; color: var(--muted); font-size: .72rem; }
+  .code-body { padding: 1.2rem 1.4rem; line-height: 1.85; }
+  .kw { color: #ff7b72; } .cl { color: #ffa657; } .st { color: #a5d6ff; }
+  .cm { color: var(--muted); } .nm { color: var(--green); }
+
+  /* ── Sections ──────────────────────────────────────────────────── */
+  section { padding: 2rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    display: flex; align-items: center; gap: .8rem;
+    color: var(--accent); font-size: .78rem; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: .6rem;
+  }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--border); max-width: 200px; }
+  h2 { font-size: clamp(1.4rem,3vw,1.8rem); font-weight: 700; margin-bottom: 1.4rem; }
+
+  /* ── About ─────────────────────────────────────────────────────── */
+  .about-text p { color: var(--muted); margin-bottom: 1rem; line-height: 1.78; max-width: 720px; }
+
+  /* ── Services ───────────────────────────────────────────────────── */
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.2rem; }
+  .service-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem 1.6rem;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+    position: relative; overflow: hidden;
+  }
+  .service-card::after {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; background: linear-gradient(180deg, var(--accent), var(--purple));
+    border-radius: 3px 0 0 3px; opacity: 0; transition: opacity .25s;
+  }
+  .service-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(88,166,255,.11); }
+  .service-card:hover::after { opacity: 1; }
+  .service-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: rgba(88,166,255,.1); border: 1px solid rgba(88,166,255,.2);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent); font-size: 1rem; margin-bottom: 1rem;
+    transition: background .25s;
+  }
+  .service-card:hover .service-icon { background: rgba(88,166,255,.2); }
+  .service-title { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: .45rem; }
+  .service-desc { font-size: .84rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── Mentoring ───────────────────────────────────────────────────── */
+  .mentor-body { display: flex; flex-direction: column; gap: 1.6rem; }
+  .mentor-statement p { color: var(--muted); line-height: 1.78; font-size: .9375rem; margin-bottom: .8rem; }
+  .mentor-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .mentor-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.2rem 1.1rem; transition: border-color .2s, transform .2s;
+  }
+  .mentor-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .mentor-card-icon { color: var(--accent); font-size: 1.2rem; margin-bottom: .55rem; }
+  .mentor-card-title { font-weight: 700; font-size: .9375rem; margin-bottom: .4rem; }
+  .mentor-card-desc { color: var(--muted); font-size: .84rem; line-height: 1.55; }
+  .mentor-cta { text-align: center; padding-top: .4rem; }
+
+  /* ── Experience — timeline ──────────────────────────────────────── */
+  .timeline { position: relative; padding-left: .2rem; }
+  .timeline::before {
+    content: ""; position: absolute;
+    left: 5px; top: 12px; bottom: 20px; width: 2px;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--purple) 60%, transparent 100%);
+    border-radius: 2px;
+  }
+  .exp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.6rem 1.6rem 1.4rem 2rem;
+    margin-left: 1.8rem; margin-bottom: 1.6rem; position: relative;
+    transition: border-color .3s, transform .3s, box-shadow .3s;
+  }
+  .exp-card::before {
+    content: ""; position: absolute;
+    left: -2.28rem; top: 1.35rem;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+    box-shadow: 0 0 0 3px rgba(88,166,255,.22);
+    transition: box-shadow .3s, background .3s;
+  }
+  .exp-card:hover { border-color: var(--accent); transform: translateX(5px); box-shadow: 0 8px 32px rgba(88,166,255,.1); }
+  .exp-card:hover::before { box-shadow: 0 0 0 5px rgba(88,166,255,.35), 0 0 14px rgba(88,166,255,.55); background: #79bfff; }
+  .exp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; flex-wrap: wrap; }
+  .exp-company { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .exp-period { font-size: .78rem; color: var(--muted); white-space: nowrap; padding-top: .15rem; }
+  .exp-role {
+    display: inline-block; font-size: .72rem; font-weight: 600;
+    color: var(--accent); background: rgba(88,166,255,.08);
+    border: 1px solid rgba(88,166,255,.2);
+    padding: .15rem .7rem; border-radius: 20px; margin-bottom: .9rem;
+  }
+  .exp-bullets { list-style: none; margin-bottom: 1rem; }
+  .exp-bullets li {
+    font-size: .86rem; color: var(--muted);
+    padding: .25rem 0 .25rem 1.35rem; position: relative; line-height: 1.58;
+  }
+  .exp-bullets li::before {
+    content: "●"; position: absolute; left: 0; top: .42rem;
+    color: var(--accent); font-size: .45rem; line-height: 1;
+  }
+  .exp-stack { display: flex; flex-wrap: wrap; gap: .35rem; }
+
+  /* ── Skills ─────────────────────────────────────────────────────── */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 1rem; }
+  .skill-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.4rem;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+  }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 28px rgba(88,166,255,.1); }
+  .skill-category { font-size: .72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: .65rem; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tag {
+    background: rgba(88,166,255,.08); border: 1px solid rgba(88,166,255,.2);
+    color: var(--accent); padding: .2rem .6rem; border-radius: 20px;
+    font-size: .75rem; font-weight: 500; transition: background .2s, transform .18s;
+  }
+  .tag:hover { background: rgba(88,166,255,.2); transform: scale(1.07); }
+  .tag.green  { background: rgba(63,185,80,.08);   border-color: rgba(63,185,80,.25);   color: var(--green); }
+  .tag.green:hover  { background: rgba(63,185,80,.2); }
+  .tag.purple { background: rgba(163,113,247,.08); border-color: rgba(163,113,247,.25); color: var(--purple); }
+  .tag.purple:hover { background: rgba(163,113,247,.2); }
+  .tag.orange { background: rgba(255,166,87,.08);  border-color: rgba(255,166,87,.25);  color: var(--orange); }
+  .tag.orange:hover { background: rgba(255,166,87,.2); }
+
+  /* ── Education ──────────────────────────────────────────────────── */
+  .edu-list { display: grid; gap: 1rem; }
+  .edu-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.3rem 1.6rem;
+    display: flex; align-items: center; gap: 1.4rem;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+  }
+  .edu-card:hover { border-color: var(--accent); transform: translateX(5px); box-shadow: 0 6px 22px rgba(88,166,255,.09); }
+  .edu-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(88,166,255,.12); border: 1px solid rgba(88,166,255,.25);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: var(--accent); font-size: 1.05rem;
+  }
+  .contact-link i { width: 16px; text-align: center; color: var(--accent); }
+  .contact-link:hover i { color: inherit; }
+  .edu-degree { font-weight: 600; font-size: .95rem; }
+  .edu-school { color: var(--muted); font-size: .84rem; margin-top: .1rem; }
+  .edu-period { margin-left: auto; color: var(--muted); font-size: .8rem; text-align: right; white-space: nowrap; }
+  .edu-gpa { color: var(--green); font-weight: 600; font-size: .82rem; margin-top: .25rem; }
+
+  /* ── Contact ────────────────────────────────────────────────────── */
+  #contact { text-align: center; }
+  .contact-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 3rem 2rem; max-width: 680px; margin: 0 auto;
+    position: relative; overflow: hidden;
+  }
+  .contact-card::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(88,166,255,.03), rgba(163,113,247,.04));
+    pointer-events: none;
+  }
+  .contact-card p { color: var(--muted); margin-bottom: 2rem; line-height: 1.75; }
+  .contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: .6rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); padding: .7rem 1.3rem; border-radius: var(--radius);
+    font-size: .875rem; font-weight: 500; transition: all .25s;
+  }
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; transform: translateY(-3px); box-shadow: 0 6px 18px rgba(88,166,255,.13); }
+
+  /* ── Architecture ────────────────────────────────────────────────── */
+  #architecture { border-top: 1px solid var(--border); background: var(--bg2); max-width: 100%; padding: 2.5rem 2rem; }
+  #architecture > .arch-inner { max-width: 1100px; margin: 0 auto; }
+  .arch-intro { max-width: 640px; color: var(--muted); font-size: .88rem; line-height: 1.75; margin-bottom: 1.8rem; }
+
+  /* Decision grid */
+  .decision-grid {
+    display: grid; grid-template-columns: repeat(5,1fr);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 1.6rem;
+  }
+  .dc {
+    background: var(--card); padding: 1.1rem 1rem;
+    border-right: 1px solid var(--border);
+    position: relative; transition: background .2s;
+  }
+  .dc:last-child { border-right: none; }
+  .dc:hover { background: var(--bg3); }
+  .dc-num {
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: .62rem; font-weight: 700; color: var(--border);
+    margin-bottom: .5rem; letter-spacing: .5px;
+  }
+  .dc-name { font-size: .82rem; font-weight: 700; color: var(--text); margin-bottom: .35rem; }
+  .dc-desc { font-size: .73rem; color: var(--muted); line-height: 1.55; margin-bottom: .7rem; }
+  .dc-tradeoff { list-style: none; }
+  .dc-tradeoff li { font-size: .71rem; line-height: 1.55; padding-left: 1rem; position: relative; color: var(--muted); }
+  .dc-tradeoff li::before { position: absolute; left: 0; font-weight: 700; font-size: .75rem; }
+  .dc-tradeoff li.gain::before  { content: "+"; color: var(--green); }
+  .dc-tradeoff li.trade::before { content: "-"; color: var(--muted); }
+  .dc-when {
+    margin-top: .6rem; padding-top: .5rem;
+    border-top: 1px solid var(--border);
+    font-size: .64rem; color: var(--muted);
+    font-family: "SF Mono", Consolas, monospace;
+  }
+  .dc-when strong { color: var(--text); font-weight: 600; }
+
+  /* ── Flow diagrams ───────────────────────────────────────────────── */
+  .diag-label { font-size: .8rem; font-weight: 700; color: var(--text); margin-bottom: .2rem; }
+  .diag-sub   { font-size: .73rem; color: var(--muted); margin-bottom: .9rem; }
+  .diagram-full {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.4rem; margin-bottom: 1rem;
+  }
+  .diagram-half-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .diagram-half {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem 1.4rem;
+  }
+
+  .flow-row { display: flex; align-items: center; flex-wrap: nowrap; gap: 0; overflow-x: auto; padding-bottom: .3rem; }
+  .flow-row + .flow-row { margin-top: .5rem; }
+
+  .fnode {
+    flex-shrink: 0; border-radius: 4px; padding: .3rem .55rem;
+    font-size: .65rem; font-weight: 500; text-align: center; min-width: 70px;
+    border: 1px solid var(--border); background: var(--bg3);
+    color: var(--text); line-height: 1.3;
+  }
+  .fnode sub { display: block; font-size: .57rem; font-weight: 400; color: var(--muted); margin-top: .1rem; }
+
+  .farrow {
+    flex-shrink: 0; width: 28px; height: 12px; position: relative; margin: 0 1px;
+  }
+  .farrow::before {
+    content: ""; position: absolute; top: 5px; left: 0; right: 7px; height: 1px;
+    background: var(--border);
+  }
+  .farrow::after {
+    content: ""; position: absolute; top: 2px; right: 0;
+    border: 3.5px solid transparent; border-left-color: var(--muted);
+  }
+  .farrow .fdot {
+    position: absolute; top: 2px; left: 0;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    animation: fdotMove 2.4s ease-in-out infinite;
+  }
+  @keyframes fdotMove {
+    0%   { left: 0;    opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { left: 22px; opacity: 0; }
+  }
+
+  .fdown {
+    width: 1px; height: 22px; background: rgba(88,166,255,.35);
+    margin: 0 auto; position: relative;
+  }
+  .fdown::after { content:"▼"; position: absolute; bottom: -10px; left: -4px; font-size: .5rem; color: rgba(88,166,255,.5); }
+  .fdown .fdot  {
+    position: absolute; left: -3px; top: 0; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--accent);
+    animation: fdownMove 2.2s ease-in-out infinite;
+  }
+  @keyframes fdownMove {
+    0%   { top: 0;   opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { top: 22px; opacity: 0; }
+  }
+
+  .flow-down-row { display: flex; justify-content: flex-start; padding-left: 38px; }
+
+  /* ── Event Sourcing timeline ─────────────────────────────────────── */
+  .es-stream {
+    display: flex; gap: .4rem; align-items: stretch;
+    overflow-x: auto; padding-bottom: .3rem; margin: .6rem 0;
+  }
+  .es-evt {
+    flex-shrink: 0; border-radius: 6px; padding: .35rem .55rem;
+    font-size: .62rem; font-weight: 600; text-align: center;
+    color: var(--purple); background: rgba(163,113,247,.07); border: 1px solid rgba(163,113,247,.28);
+    position: relative;
+  }
+  .es-evt sub { display: block; font-size: .55rem; font-weight: 400; color: var(--muted); margin-top: .1rem; }
+  .es-arrow-gap { display: flex; align-items: center; color: rgba(163,113,247,.4); font-size: .7rem; flex-shrink: 0; }
+  .es-projections { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .65rem; }
+  .es-proj {
+    flex-shrink: 0; border-radius: 6px; padding: .3rem .55rem;
+    font-size: .62rem; font-weight: 600;
+    color: var(--green); background: rgba(63,185,80,.07); border: 1px solid rgba(63,185,80,.28);
+  }
+  .es-store-label {
+    font-size: .62rem; color: var(--muted); text-align: center;
+    letter-spacing: .5px; text-transform: uppercase; margin: .3rem 0 .1rem;
+  }
+  .es-store {
+    border: 1px dashed rgba(63,185,80,.3); border-radius: 6px;
+    padding: .25rem .6rem; font-size: .62rem; color: var(--green);
+    text-align: center; background: rgba(63,185,80,.04);
+    display: inline-block;
+  }
+
+  /* ── Reconciliation network ──────────────────────────────────────── */
+  .recon-wrap { position: relative; width: 100%; height: 170px; margin-top: .4rem; }
+  .recon-svg  { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rnode {
+    position: absolute; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; border: 1px solid; font-size: .6rem; font-weight: 600;
+    transition: box-shadow .25s;
+  }
+  .rnode:hover { box-shadow: 0 0 16px rgba(88,166,255,.3); }
+  .rnode-label { font-size: .58rem; color: var(--muted); margin-top: .1rem; }
+
+  /* ── Footer ─────────────────────────────────────────────────────── */
+  footer { text-align: center; padding: 1.2rem 2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .78rem; }
+
+  @media (max-width: 900px) {
+    .decision-grid { grid-template-columns: repeat(3,1fr); }
+    .dc:nth-child(3) { border-right: none; }
+    .diagram-half-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .decision-grid { grid-template-columns: 1fr 1fr; }
+    .dc:nth-child(2n) { border-right: none; }
+  }
+
+  /* ── Responsive ─────────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    #hero { padding: 4rem 1.2rem 2rem; }
+    section { padding: 1.5rem 1.2rem; }
+    .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-code { display: none; }
+    .hero-btns { flex-direction: column; }
+    .edu-card { flex-wrap: wrap; }
+    .edu-period { margin-left: 0; }
+    .nav-burger { display: flex; }
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 58px; left: 0; right: 0;
+      background: rgba(13,17,23,.97);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem 1.5rem;
+      gap: 0;
+      z-index: 999;
+      transform: translateY(-110%);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform .32s cubic-bezier(.4,0,.2,1), visibility .32s;
+    }
+    .nav-links.open {
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .nav-links li { width: 100%; }
+    .nav-links a {
+      display: block;
+      padding: .72rem 0;
+      font-size: .95rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .nav-links li:last-child a {
+      border-bottom: none;
+      margin-top: .5rem;
+      text-align: center;
+      border-radius: 6px;
+      padding: .6rem;
+    }
+    .timeline::before { display: none; }
+    .exp-card { margin-left: 0; }
+    .exp-card::before { display: none; }
+    .cv-download-bar { flex-direction: column; align-items: flex-start; }
+    .services-grid { grid-template-columns: 1fr; }
+    .mentor-cards { grid-template-columns: 1fr; }
+  }
+
+  /* ── Scroll animations ──────────────────────────────────────────── */
+  .fade-in       { opacity: 0; transform: translateY(28px);   transition: opacity .65s ease, transform .65s ease; }
+  .fade-in-left  { opacity: 0; transform: translateX(-28px);  transition: opacity .65s ease, transform .65s ease; }
+  .fade-in-right { opacity: 0; transform: translateX( 28px);  transition: opacity .65s ease, transform .65s ease; }
+  .fade-in.v, .fade-in-left.v, .fade-in-right.v { opacity: 1; transform: none; }
+  .d1 { transition-delay: .1s; } .d2 { transition-delay: .2s; }
+  .d3 { transition-delay: .3s; } .d4 { transition-delay: .4s; }
+  .d5 { transition-delay: .5s; }
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- Nav -->
+<nav role="navigation" aria-label="Main navigation">
+  <div class="nav-logo">Stanley<span>.</span></div>
+  <ul class="nav-links" id="nav-links" role="list">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#mentoring">Mentoring</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+  <button class="nav-burger" id="nav-burger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-links">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="profile-avatar">SO</div>
+      <div class="hero-badge"><span class="badge-dot"></span>Open to opportunities</div>
+      <h1>Stanley Oduor</h1>
+      <div class="hero-role">Software Engineer &nbsp;&bull;&nbsp; .NET &amp; Spring Boot</div>
+      <p class="hero-tagline">
+        Building enterprise-grade distributed systems on .NET and Spring Boot across healthcare,
+        fintech, and enterprise domains. Strong focus on DDD, multi-tenant architecture, and production-ready backends.
+      </p>
+      <div class="hero-btns">
+        <a href="#experience" class="btn btn-primary">View Experience</a>
+        <a href="#contact" class="btn btn-outline">Get in Touch</a>
+        <a href="Oduor_Stanley_SoftwareEngineer_CV.pdf" download class="btn btn-download"><i class="fas fa-download"></i> Download CV</a>
+      </div>
+    </div>
+    <div class="hero-code hero-right">
+      <div class="code-bar">
+        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+        <span class="code-file">Engineer.cs</span>
+      </div>
+      <div class="code-body">
+<span class="kw">public class</span> <span class="cl">Stanley</span> : <span class="cl">ISoftwareEngineer</span><br>
+{<br>
+&nbsp;&nbsp;<span class="kw">public</span> <span class="cl">string</span> <span class="nm">Name</span> <span class="cm">{ get; }</span> = <span class="st">"Stanley Oduor"</span>;<br>
+<br>
+&nbsp;&nbsp;<span class="kw">public</span> <span class="cl">string[]</span> <span class="nm">PrimaryStack</span> =&gt; [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">".NET 10"</span>, <span class="st">"C#"</span>, <span class="st">"Spring Boot"</span>, <span class="st">"Java"</span><br>
+&nbsp;&nbsp;];<br>
+<br>
+&nbsp;&nbsp;<span class="kw">public</span> <span class="cl">string[]</span> <span class="nm">Infra</span> =&gt; [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"PostgreSQL"</span>, <span class="st">"Azure"</span>, <span class="st">"Docker"</span>, <span class="st">"RabbitMQ"</span><br>
+&nbsp;&nbsp;];<br>
+<br>
+&nbsp;&nbsp;<span class="kw">public</span> <span class="cl">string[]</span> <span class="nm">Domains</span> =&gt; [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Healthcare"</span>, <span class="st">"Fintech"</span>, <span class="st">"Enterprise"</span><br>
+&nbsp;&nbsp;];<br>
+<br>
+&nbsp;&nbsp;<span class="kw">public bool</span> <span class="nm">OpenToWork</span> =&gt; <span class="kw">true</span>;<br>
+}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="section-label">01 &mdash; About</div>
+  <h2>Who I Am</h2>
+  <div class="about-text fade-in">
+    <p>
+      Software Engineer with a primary focus on <strong style="color:var(--text);">.NET (C#)</strong> and <strong style="color:var(--text);">Spring Boot (Java)</strong> for enterprise-level applications. Experienced in architecting and delivering resilient, large-scale distributed systems across healthcare, fintech, and enterprise domains, with a track record of taking complex initiatives from conception through to production.
+    </p>
+    <p>
+      Strong focus on Domain-Driven Design and event-driven systems, with an emphasis on scalability,
+      maintainability, and long-term technical strategy. Based in Nairobi, Kenya.
+    </p>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="section-label">02 &mdash; Services</div>
+  <h2>What I Offer</h2>
+  <div class="services-grid">
+
+    <div class="service-card fade-in d1">
+      <div class="service-icon"><i class="fas fa-plug"></i></div>
+      <div class="service-title">Custom Integration Development</div>
+      <div class="service-desc">End-to-end integration of payment gateways (Mpesa, I&amp;M Bank, Stripe), B2B financial APIs, banking systems, and third-party platforms into your existing backend.</div>
+    </div>
+
+    <div class="service-card fade-in d2">
+      <div class="service-icon"><i class="fas fa-receipt"></i></div>
+      <div class="service-title">eTIMS / KRA Fiscal Compliance</div>
+      <div class="service-desc">Implementation of Kenya Revenue Authority eTIMS integrations for real-time invoice submission, tax receipt generation, and regulatory compliance in financial systems.</div>
+    </div>
+
+    <div class="service-card fade-in d3">
+      <div class="service-icon"><i class="fas fa-building"></i></div>
+      <div class="service-title">Multi-Tenant Platform Architecture</div>
+      <div class="service-desc">Design and delivery of Shared/Dedicated hybrid multi-tenant systems on PostgreSQL, including schema isolation, zero-downtime provisioning, and per-tenant routing middleware.</div>
+    </div>
+
+    <div class="service-card fade-in d1">
+      <div class="service-icon"><i class="fas fa-diagram-project"></i></div>
+      <div class="service-title">Systems &amp; Architecture Consultancy</div>
+      <div class="service-desc">Architecture reviews and hands-on guidance for teams adopting Clean Architecture, DDD, CQRS, or migrating from monoliths to event-driven microservices on .NET.</div>
+    </div>
+
+    <div class="service-card fade-in d2">
+      <div class="service-icon"><i class="fas fa-hospital"></i></div>
+      <div class="service-title">Healthcare Systems (HMIS)</div>
+      <div class="service-desc">Custom HMIS modules covering clinical workflows, appointment management, RCM billing, multi-insurer adjudication, pharmacy, and KYC doctor verification systems.</div>
+    </div>
+
+    <div class="service-card fade-in d3">
+      <div class="service-icon"><i class="fas fa-infinity"></i></div>
+      <div class="service-title">DevOps &amp; CI/CD Setup</div>
+      <div class="service-desc">Containerisation with Docker, Azure DevOps and GitHub Actions pipeline configuration, automated testing integration, and zero-touch deployment to cloud environments.</div>
+    </div>
+
+    <div class="service-card fade-in d1">
+      <div class="service-icon"><i class="fas fa-coins"></i></div>
+      <div class="service-title">Fintech Systems Development</div>
+      <div class="service-desc">Design and delivery of fintech backends including earned wage access platforms, payroll engines, loan disbursement flows, wallet systems, multi-currency ledgers, and financial reconciliation pipelines.</div>
+    </div>
+
+    <div class="service-card fade-in d2">
+      <div class="service-icon"><i class="fas fa-chalkboard-user"></i></div>
+      <div class="service-title">Career Mentoring for Young Technologists</div>
+      <div class="service-desc">One-on-one and group mentoring for early-career developers and students, covering career navigation, backend engineering fundamentals, system design, code reviews, and breaking into the industry.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Mentoring -->
+<section id="mentoring">
+  <div class="section-label">03 &mdash; Mentoring</div>
+  <h2>Let's Build Careers Together</h2>
+  <div class="mentor-body">
+    <div class="mentor-statement fade-in">
+      <p>
+        I started programming with no roadmap, a lot of trial and error, and very few people around me who could
+        explain what "production-ready" actually meant. I found my footing through community forums, late nights,
+        and the occasional person who pointed me in the right direction at exactly the right time.
+      </p>
+      <p>
+        That experience is exactly why I give back. I work with CS students, early-career developers, and career
+        changers to cut through the noise, focus on what the industry actually expects, and build the kind of
+        confidence that only comes from shipping real things.
+      </p>
+    </div>
+    <div class="mentor-cards">
+      <div class="mentor-card fade-in d1">
+        <div class="mentor-card-icon"><i class="fas fa-user-graduate"></i></div>
+        <div class="mentor-card-title">CS Students</div>
+        <div class="mentor-card-desc">Translating academic theory into real projects. Portfolio building, final-year project guidance, and internship preparation so you walk in with more than just a transcript.</div>
+      </div>
+      <div class="mentor-card fade-in d2">
+        <div class="mentor-card-icon"><i class="fas fa-code"></i></div>
+        <div class="mentor-card-title">Junior Developers</div>
+        <div class="mentor-card-desc">Code reviews, system design fundamentals, navigating your first production codebase, and building a career progression strategy that doesn't leave you stuck.</div>
+      </div>
+      <div class="mentor-card fade-in d3">
+        <div class="mentor-card-icon"><i class="fas fa-arrows-rotate"></i></div>
+        <div class="mentor-card-title">Career Changers</div>
+        <div class="mentor-card-desc">Structured paths into backend engineering for people coming from other fields. Honest guidance on the learning curve, what to build, and how to position yourself for a first role.</div>
+      </div>
+    </div>
+    <div class="mentor-cta fade-in">
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:1rem;">If any of this resonates, reach out. No formal agenda needed to start a conversation.</p>
+      <a href="https://wa.me/254769860886?text=Hi%20Stanley%2C%20I%20came%20across%20your%20portfolio%20and%20would%20love%20to%20connect." class="btn btn-primary" target="_blank" rel="noopener noreferrer" aria-label="Chat with Stanley on WhatsApp">
+        <i class="fab fa-whatsapp"></i>&nbsp; Let's Talk on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Experience -->
+<section id="experience">
+  <div class="section-label">04 &mdash; Experience</div>
+  <h2>Work History</h2>
+  <div class="timeline">
+
+    <!-- Avela -->
+    <div class="exp-card fade-in d1">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">Avela Technologies Ltd</div>
+          <span class="exp-role">Senior Software Engineer &nbsp;&bull;&nbsp; Remote</span>
+        </div>
+        <div class="exp-period">Feb 2025 &ndash; Present</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Contributed to scaling core backend APIs serving over 25,000 customers, collaborating within a 10-engineer team to implement reliability standards across multiple production systems.</li>
+        <li>Delivered a scalable, data-driven tracking platform consolidating real-time user-behaviour statistics across all company systems, boosting targeted campaign success rates by 70% within its first quarter.</li>
+        <li>Integrated Mpesa and I&amp;M Bank payment gateways, facilitating disbursement of earned wages for salaried employees on the Avela wage access platform.</li>
+        <li>Built B2B payment integration layer handling inter-company financial settlements, reconciliation flows, and automated remittance reporting across multiple partner institutions.</li>
+        <li>Implemented eTIMS (Kenya Revenue Authority Electronic Tax Invoice Management System) integration, enabling compliant real-time invoice submission and receipt generation for financial transactions.</li>
+        <li>Engineered Azure Blob Storage pipelines for document management, securely persisting payslips, financial reports, and compliance artefacts with versioning and access-controlled retrieval.</li>
+        <li>Contributed to financial systems backend covering payroll computation, earned-wage-access disbursement schedules, and audit-trail persistence for regulatory compliance.</li>
+        <li>Championed an Agile Scrum/Kanban hybrid workflow using Jira and Confluence, achieving a 95% sprint-goal completion rate and a 90% resolution rate for production issues.</li>
+        <li>Maintained and extended CI/CD pipelines on Azure DevOps, ensuring automated builds, integration tests, and zero-downtime deployments across staging and production environments.</li>
+        <li>Participated actively in code reviews and weekly coding sessions, raising code quality and overall development velocity across the team.</li>
+      </ul>
+      <div class="exp-stack">
+        <span class="tag">C#</span><span class="tag">.NET</span><span class="tag">Spring Boot</span>
+        <span class="tag green">PostgreSQL</span><span class="tag green">Cosmos DB</span>
+        <span class="tag orange">Azure Service Bus</span><span class="tag">Azure DevOps</span>
+        <span class="tag">Azure Blob Storage</span><span class="tag">eTIMS</span>
+        <span class="tag">B2B Payments</span><span class="tag">Mpesa</span>
+        <span class="tag">Grafana</span><span class="tag">Jira</span>
+      </div>
+    </div>
+
+    <!-- Evans HealthCare -->
+    <div class="exp-card fade-in d2">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">Evans HealthCare Clinic Ltd</div>
+          <span class="exp-role">Lead Backend Engineer &nbsp;&bull;&nbsp; Hybrid</span>
+        </div>
+        <div class="exp-period">Apr 2023 &ndash; Jan 2025</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Translated user requirements into well-scoped user stories, managing the backlog in Jira and running Agile sprint cycles aligned to stakeholder expectations.</li>
+        <li>Mentored junior contributors through weekly technical discussions, architecture walkthroughs, and code reviews, establishing team-wide conventions for software design.</li>
+        <li>Designed and delivered an HMIS serving multiple healthcare facilities on a hybrid Shared/Dedicated multi-tenant architecture.</li>
+        <li>Designed a dual-context PostgreSQL routing layer that transparently routes requests to the correct physical database based on the resolved tenant.</li>
+        <li>Implemented a hybrid Shared/Dedicated tenant database model: shared tenants route to a common PostgreSQL instance; dedicated tenants migrate and cut over atomically, preserving zero downtime during the transition.</li>
+        <li>Built an Outbox Pattern pipeline polling both platform and per-tenant databases independently via keyed DI, delivering domain events to RabbitMQ with guaranteed at-least-once delivery.</li>
+        <li>Engineered a background slot-generation job pre-generating appointment slots 14 days ahead for all active doctor schedules nightly, plus a hold-release job reclaiming expired slots.</li>
+        <li>Delivered a multi-step OTP authentication system with refresh-token rotation and RBAC enforced via a custom permission authorization handler across 130+ endpoints.</li>
+        <li>Implemented a permission model with cross-level filters supporting Global / Tenant / Branch scopes from a single JWT claim set.</li>
+        <li>Built account setup flows for patients, KYC-verified doctors, and staff requiring security questions before activation.</li>
+        <li>Built an RCM billing engine handling multi-insurer adjudication per bill item, inpatient daily billing, insurance claim generation, and per-branch payment routing via Stripe Connect.</li>
+        <li>Led testing strategy across unit, integration, and API layers, defining coverage standards and reviewing test suites before each release.</li>
+        <li>Containerised the full application suite using Docker and deployed via automated CI/CD on Azure DevOps, enabling consistent zero-touch releases across environments.</li>
+      </ul>
+      <div class="exp-stack">
+        <span class="tag">.NET</span><span class="tag green">PostgreSQL</span>
+        <span class="tag orange">RabbitMQ</span><span class="tag">Docker</span>
+        <span class="tag">Azure DevOps</span><span class="tag">JWT</span><span class="tag">Vue.js</span>
+        <span class="tag">GitHub</span><span class="tag">Jira</span>
+      </div>
+    </div>
+
+    <!-- JPInnovate -->
+    <div class="exp-card fade-in d3">
+      <div class="exp-header">
+        <div>
+          <div class="exp-company">JPInnovate UK, London</div>
+          <span class="exp-role">Apprentice Software Engineer &nbsp;&bull;&nbsp; Remote</span>
+        </div>
+        <div class="exp-period">Jan 2022 &ndash; Feb 2023</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Maintained observability tooling, contributing to the creation and improvement of Grafana dashboards, alerts, and visualisations for engineering teams.</li>
+        <li>Supported CI/CD pipeline creation and maintenance using Azure DevOps to streamline automated builds, testing, and deployment.</li>
+        <li>Wrote unit, integration, and API tests to ensure reliability and performance of a payment service gateway using xUnit.</li>
+        <li>Collaborated in Agile teams through sprint planning, code reviews, stand-ups, and pair programming to deliver features and resolve defects.</li>
+      </ul>
+      <div class="exp-stack">
+        <span class="tag">C#</span><span class="tag">Spring Boot</span>
+        <span class="tag">Azure</span><span class="tag">Grafana</span>
+        <span class="tag">Postman</span><span class="tag">Swagger</span>
+        <span class="tag">Visual Studio</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Skills -->
+<section id="skills">
+  <div class="section-label">05 &mdash; Skills</div>
+  <h2>Technical Stack</h2>
+  <div class="skills-grid">
+    <div class="skill-card fade-in d1">
+      <div class="skill-category">Languages</div>
+      <div class="skill-tags">
+        <span class="tag">.NET 10/8</span><span class="tag">C#</span>
+        <span class="tag">Spring Boot</span><span class="tag">Java</span>
+        <span class="tag">TypeScript</span><span class="tag">JavaScript</span>
+        <span class="tag">SQL</span><span class="tag">LINQ</span><span class="tag">Dapper</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d2">
+      <div class="skill-category">Backend</div>
+      <div class="skill-tags">
+        <span class="tag">ASP.NET Core</span><span class="tag">gRPC</span>
+        <span class="tag">MediatR / CQRS</span><span class="tag">EF Core</span>
+        <span class="tag">Outbox Pattern</span><span class="tag">Background Services</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d3">
+      <div class="skill-category">Databases</div>
+      <div class="skill-tags">
+        <span class="tag green">PostgreSQL</span><span class="tag green">SQL Server</span>
+        <span class="tag green">MySQL</span><span class="tag green">MongoDB</span>
+        <span class="tag green">Cosmos DB</span><span class="tag green">Redis</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d1">
+      <div class="skill-category">Messaging &amp; Events</div>
+      <div class="skill-tags">
+        <span class="tag orange">Kafka</span><span class="tag orange">RabbitMQ</span>
+        <span class="tag orange">Azure Service Bus</span><span class="tag orange">MassTransit</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d2">
+      <div class="skill-category">Architecture</div>
+      <div class="skill-tags">
+        <span class="tag purple">DDD</span><span class="tag purple">CQRS</span>
+        <span class="tag purple">Clean Architecture</span><span class="tag purple">Microservices</span>
+        <span class="tag purple">Multi-Tenancy</span><span class="tag purple">Event Sourcing</span>
+        <span class="tag purple">Modular Monoliths</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d3">
+      <div class="skill-category">Auth &amp; Security</div>
+      <div class="skill-tags">
+        <span class="tag">JWT</span><span class="tag">OpenID Connect</span>
+        <span class="tag">Azure AD</span><span class="tag">RBAC</span>
+        <span class="tag">KYC</span><span class="tag">Rate Limiting</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d1">
+      <div class="skill-category">DevOps &amp; Cloud</div>
+      <div class="skill-tags">
+        <span class="tag">Docker</span><span class="tag">Kubernetes</span>
+        <span class="tag">Azure DevOps</span><span class="tag">GitHub Actions</span>
+        <span class="tag">Grafana</span>
+      </div>
+    </div>
+    <div class="skill-card fade-in d2">
+      <div class="skill-category">Frontend</div>
+      <div class="skill-tags">
+        <span class="tag">React</span><span class="tag">Vue</span>
+        <span class="tag">Angular</span><span class="tag">Blazor</span>
+        <span class="tag">TypeScript</span><span class="tag">Tailwind CSS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Education -->
+<section id="education">
+  <div class="section-label">06 &mdash; Education</div>
+  <h2>Academic Background</h2>
+  <div class="edu-list">
+    <div class="edu-card fade-in d1">
+      <div class="edu-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <div class="edu-degree">MSc. Computer Science</div>
+        <div class="edu-school">Maseno University, Kisumu, Kenya</div>
+      </div>
+      <div class="edu-period">Dec 2025 &ndash; Dec 2027<br><span style="color:var(--green);font-size:.75rem;font-weight:600;">In Progress</span></div>
+    </div>
+    <div class="edu-card fade-in d2">
+      <div class="edu-icon"><i class="fas fa-book-open"></i></div>
+      <div>
+        <div class="edu-degree">BSc. Computer Science, Software Engineering</div>
+        <div class="edu-school">Maseno University, Kisumu, Kenya</div>
+        <div class="edu-gpa" style="color:var(--accent);font-size:.78rem;margin-top:.15rem;">First Class Honours</div>
+        <div class="edu-gpa">Cumulative GPA: 3.70 / 4.00</div>
+      </div>
+      <div class="edu-period">Sept 2020 &ndash; Nov 2025</div>
+    </div>
+    <div class="edu-card fade-in d3">
+      <div class="edu-icon"><i class="fas fa-scroll"></i></div>
+      <div>
+        <div class="edu-degree">Kenya Certificate of Secondary Education (KCSE)</div>
+        <div class="edu-school">Kisumu Day High School, Kisumu, Kenya</div>
+        <div class="edu-gpa">75 Points (A-)</div>
+      </div>
+      <div class="edu-period">Jan 2016 &ndash; Nov 2019</div>
+    </div>
+    <div class="edu-card fade-in d4" style="border-color:rgba(88,166,255,.2);">
+      <div class="edu-icon"><i class="fas fa-certificate"></i></div>
+      <div>
+        <div class="edu-degree" style="font-size:.88rem;">Certifications</div>
+        <div class="edu-school">
+          Introduction to C# Programming &nbsp;&bull;&nbsp; Alison, July 2023<br>
+          React JavaScript: Fundamentals &nbsp;&bull;&nbsp; Alison, August 2023
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="section-label" style="justify-content:center;">07 &mdash; Contact</div>
+  <h2>Let's Work Together</h2>
+  <div class="contact-card fade-in">
+    <p>
+      Open to senior backend engineering roles and distributed systems projects.
+      Also available for <strong style="color:var(--text);">custom integrations</strong> and
+      <strong style="color:var(--text);">systems consultancy</strong> across payment gateways, fiscal
+      compliance (eTIMS/KRA), multi-tenant platforms, and cloud architecture. Feel free to reach out.
+    </p>
+    <div class="cv-download-bar fade-in">
+      <div class="cv-dl-info">
+        <div class="cv-dl-icon"><i class="fas fa-file-pdf"></i></div>
+        <div>
+          <div class="cv-dl-title">Oduor Stanley — Software Engineer CV</div>
+          <div class="cv-dl-meta">PDF &nbsp;&bull;&nbsp; Latest version</div>
+        </div>
+      </div>
+      <a href="Oduor_Stanley_SoftwareEngineer_CV.pdf" download class="btn btn-download" style="white-space:nowrap;">
+        <i class="fas fa-download"></i> Download CV
+      </a>
+    </div>
+
+    <div class="contact-links" style="margin-top:1.4rem;">
+      <a href="mailto:eng.stanleyoduor@gmail.com" class="contact-link"><i class="fas fa-envelope"></i> eng.stanleyoduor@gmail.com</a>
+      <a href="https://www.linkedin.com/in/stanley-oduor-135590242/" target="_blank" class="contact-link"><i class="fab fa-linkedin"></i> LinkedIn</a>
+      <a href="https://github.com/CS-Programmer254" target="_blank" class="contact-link"><i class="fab fa-github"></i> GitHub</a>
+      <a href="tel:+254769860886" class="contact-link"><i class="fas fa-phone"></i> +254 769 860 886</a>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section id="architecture">
+<div class="arch-inner">
+
+  <div class="section-label">08 &mdash; Architecture</div>
+  <h2>Architecture</h2>
+  <p class="arch-intro fade-in">
+    Good architecture is not about choosing the most sophisticated pattern — it is about
+    matching the right structure to the problem, team, and moment. These are the patterns
+    I reach for regularly, with an honest view of what each one costs.
+  </p>
+
+  <!-- Decision grid -->
+  <div class="decision-grid fade-in">
+
+    <div class="dc">
+      <div class="dc-num">01</div>
+      <div class="dc-name">Modular Monolith</div>
+      <div class="dc-desc">One deployable unit, strong internal module boundaries. Start here before extracting services.</div>
+      <ul class="dc-tradeoff">
+        <li class="gain">Fast iteration, single deploy</li>
+        <li class="gain">One transaction across modules</li>
+        <li class="trade">Cannot scale modules independently</li>
+        <li class="trade">Wrong boundaries are expensive later</li>
+      </ul>
+      <div class="dc-when"><strong>Reach for:</strong> greenfield, MVP, small team</div>
+    </div>
+
+    <div class="dc">
+      <div class="dc-num">02</div>
+      <div class="dc-name">Event Sourcing</div>
+      <div class="dc-desc">State as an append-only event log. No UPDATE or DELETE on aggregates — ever.</div>
+      <ul class="dc-tradeoff">
+        <li class="gain">Full audit trail, time-travel replay</li>
+        <li class="gain">Projections rebuild from history</li>
+        <li class="trade">Steeper learning curve for the team</li>
+        <li class="trade">Schema evolution needs care</li>
+      </ul>
+      <div class="dc-when"><strong>Reach for:</strong> billing, tax, compliance, eTIMS</div>
+    </div>
+
+    <div class="dc">
+      <div class="dc-num">03</div>
+      <div class="dc-name">Vertical Slice</div>
+      <div class="dc-desc">Each feature owns its entire stack, API through data. No shared service layers.</div>
+      <ul class="dc-tradeoff">
+        <li class="gain">Features evolve without coupling</li>
+        <li class="gain">Easy to delete or replace a slice</li>
+        <li class="trade">Logic duplication if discipline slips</li>
+        <li class="trade">Harder to enforce consistency</li>
+      </ul>
+      <div class="dc-when"><strong>Reach for:</strong> CQRS/MediatR, mid-to-large teams</div>
+    </div>
+
+    <div class="dc">
+      <div class="dc-num">04</div>
+      <div class="dc-name">EDA with Kafka</div>
+      <div class="dc-desc">Services talk only through durable event streams. No direct calls across boundaries.</div>
+      <ul class="dc-tradeoff">
+        <li class="gain">True decoupling, consumer groups</li>
+        <li class="gain">Replay, backpressure, high throughput</li>
+        <li class="trade">Distributed tracing is harder</li>
+        <li class="trade">No synchronous response by default</li>
+      </ul>
+      <div class="dc-when"><strong>Reach for:</strong> reconciliation, cross-team integration</div>
+    </div>
+
+    <div class="dc">
+      <div class="dc-num">05</div>
+      <div class="dc-name">Legacy Modernisation</div>
+      <div class="dc-desc">Strangler Fig with an Anti-Corruption Layer. Route new traffic to new service, retire old paths incrementally.</div>
+      <ul class="dc-tradeoff">
+        <li class="gain">No big-bang rewrite risk</li>
+        <li class="gain">Business keeps running throughout</li>
+        <li class="trade">Proxy overhead and dual-running cost</li>
+        <li class="trade">Data sync between old and new systems</li>
+      </ul>
+      <div class="dc-when"><strong>Reach for:</strong> any system too risky to rewrite at once</div>
+    </div>
+
+  </div>
+
+  <!-- Diagrams -->
+  <div class="diagram-full fade-in">
+    <div class="diag-label">Outbox Pattern — Billing to eTIMS</div>
+    <div class="diag-sub">Guaranteed at-least-once delivery from domain event to KRA fiscal API — write to outbox in same transaction, publish asynchronously</div>
+
+    <div class="flow-row">
+      <div class="fnode">BillingCommand<sub>API</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:0s"></div></div>
+      <div class="fnode">BillAggregate<sub>Domain</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:.35s"></div></div>
+      <div class="fnode">BillCreatedEvent<sub>Domain Event</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:.7s"></div></div>
+      <div class="fnode">OutboxTable<sub>same DB txn</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:1.05s"></div></div>
+      <div class="fnode svc">OutboxPoller<sub>background job</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:1.4s"></div></div>
+      <div class="fnode">Kafka Topic<sub>billing.events</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:1.75s"></div></div>
+      <div class="fnode">eTIMSHandler<sub>consumer</sub></div>
+      <div class="farrow"><div class="fdot" style="animation-delay:2.1s"></div></div>
+      <div class="fnode">KRA eTIMS<sub>external API</sub></div>
+    </div>
+  </div>
+
+  <div class="diagram-half-grid">
+
+    <!-- Event Sourcing -->
+    <div class="diagram-half fade-in d1">
+      <div class="diag-label">Event Sourcing — Aggregate Lifecycle</div>
+      <div class="diag-sub">Commands produce events. Events are the source of truth. State is a left-fold over the event stream.</div>
+
+      <div class="flow-row" style="margin-bottom:.6rem;">
+        <div class="fnode" style="min-width:64px;">Command</div>
+        <div class="farrow"><div class="fdot"></div></div>
+        <div class="fnode" style="min-width:72px;">Aggregate<sub>rehydrate</sub></div>
+        <div class="farrow"><div class="fdot" style="animation-delay:.4s"></div></div>
+        <div class="fnode" style="min-width:72px;">New Event<sub>raised</sub></div>
+        <div class="farrow"><div class="fdot" style="animation-delay:.8s"></div></div>
+        <div class="fnode" style="min-width:72px;">Event Store<sub>append-only</sub></div>
+      </div>
+
+      <div style="font-size:.65rem;color:var(--muted);font-family:'SF Mono',Consolas,monospace;text-transform:uppercase;letter-spacing:.5px;margin:.4rem 0 .3rem;">Event stream</div>
+      <div style="display:flex;gap:.3rem;overflow-x:auto;padding-bottom:.25rem;margin-bottom:.6rem;">
+        <div class="fnode" style="min-width:52px;font-size:.62rem;">Created<sub>#1</sub></div>
+        <div style="display:flex;align-items:center;color:rgba(163,113,247,.4);font-size:.65rem;">›</div>
+        <div class="fnode" style="min-width:52px;font-size:.62rem;">ItemAdded<sub>#2</sub></div>
+        <div style="display:flex;align-items:center;color:rgba(163,113,247,.4);font-size:.65rem;">›</div>
+        <div class="fnode" style="min-width:52px;font-size:.62rem;">Approved<sub>#3</sub></div>
+        <div style="display:flex;align-items:center;color:rgba(163,113,247,.4);font-size:.65rem;">›</div>
+        <div class="fnode" style="min-width:52px;font-size:.62rem;">Submitted<sub>#4</sub></div>
+      </div>
+
+      <div style="font-size:.65rem;color:var(--muted);font-family:'SF Mono',Consolas,monospace;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.3rem;">Projections</div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+        <div class="fnode" style="font-size:.62rem;min-width:60px;">Ledger View</div>
+        <div class="fnode" style="font-size:.62rem;min-width:60px;">Audit Log</div>
+        <div class="fnode" style="font-size:.62rem;min-width:60px;">Replay</div>
+      </div>
+    </div>
+
+    <!-- Reconciliation -->
+    <div class="diagram-half fade-in d2">
+      <div class="diag-label">Financial Reconciliation — Event Mesh</div>
+      <div class="diag-sub">Each financial node publishes events. The reconciliation service consumes all streams and flags discrepancies.</div>
+
+      <div class="recon-wrap">
+        <svg class="recon-svg" viewBox="0 0 360 170" preserveAspectRatio="none">
+          <line x1="180" y1="85" x2="52"  y2="45"  stroke="rgba(88,166,255,.2)" stroke-width="1.5" stroke-dasharray="5 3"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.6s" repeatCount="indefinite"/></line>
+          <line x1="180" y1="85" x2="308" y2="45"  stroke="rgba(88,166,255,.2)" stroke-width="1.5" stroke-dasharray="5 3"><animate attributeName="stroke-dashoffset" values="0;16" dur="1.9s" repeatCount="indefinite"/></line>
+          <line x1="180" y1="85" x2="52"  y2="130" stroke="rgba(88,166,255,.2)" stroke-width="1.5" stroke-dasharray="5 3"><animate attributeName="stroke-dashoffset" values="16;0" dur="2.1s" repeatCount="indefinite"/></line>
+          <line x1="180" y1="85" x2="308" y2="130" stroke="rgba(88,166,255,.2)" stroke-width="1.5" stroke-dasharray="5 3"><animate attributeName="stroke-dashoffset" values="0;16" dur="2.3s" repeatCount="indefinite"/></line>
+          <circle r="3" fill="rgba(88,166,255,.7)"><animateMotion dur="1.6s" repeatCount="indefinite" path="M180,85 L52,45"/></circle>
+          <circle r="3" fill="rgba(88,166,255,.7)"><animateMotion dur="1.9s" repeatCount="indefinite" path="M180,85 L308,45"/></circle>
+          <circle r="3" fill="rgba(88,166,255,.7)"><animateMotion dur="2.1s" repeatCount="indefinite" path="M180,85 L52,130"/></circle>
+          <circle r="3" fill="rgba(88,166,255,.7)"><animateMotion dur="2.3s" repeatCount="indefinite" path="M180,85 L308,130"/></circle>
+        </svg>
+        <div class="rnode" style="width:62px;height:62px;left:149px;top:54px;color:var(--text);background:var(--bg3);border-color:rgba(88,166,255,.4);border-width:1.5px;"><span style="font-size:.6rem;font-weight:700;line-height:1.3;font-family:'SF Mono',Consolas,monospace;">Recon<br>Service</span></div>
+        <div class="rnode" style="width:50px;height:50px;left:27px;top:20px;color:var(--muted);background:var(--bg3);border-color:var(--border);"><i class="fas fa-landmark" style="font-size:.65rem;"></i><span style="font-size:.52rem;margin-top:.1rem;">Bank</span></div>
+        <div class="rnode" style="width:50px;height:50px;left:283px;top:20px;color:var(--muted);background:var(--bg3);border-color:var(--border);"><i class="fas fa-wallet" style="font-size:.65rem;"></i><span style="font-size:.52rem;margin-top:.1rem;">Wallet</span></div>
+        <div class="rnode" style="width:50px;height:50px;left:27px;top:100px;color:var(--muted);background:var(--bg3);border-color:var(--border);"><i class="fas fa-receipt" style="font-size:.65rem;"></i><span style="font-size:.52rem;margin-top:.1rem;">eTIMS</span></div>
+        <div class="rnode" style="width:50px;height:50px;left:283px;top:100px;color:var(--muted);background:var(--bg3);border-color:var(--border);"><i class="fas fa-credit-card" style="font-size:.65rem;"></i><span style="font-size:.52rem;margin-top:.1rem;">Gateway</span></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</section>
+
+<footer>
+  <p>Stanley Oduor &mdash; Nairobi, Kenya &mdash; <span id="copy-year"></span></p>
+</footer>
+
+<script>
+  // ── Copyright year ───────────────────────────────────────────────
+  document.getElementById('copy-year').textContent = new Date().getFullYear();
+
+  // ── Scroll fade-in ────────────────────────────────────────────────
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('v'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right').forEach(el => io.observe(el));
+
+
+  // ── Hamburger menu ───────────────────────────────────────────────
+  const burger  = document.getElementById('nav-burger');
+  const navMenu = document.getElementById('nav-links');
+  const overlay = document.getElementById('nav-overlay');
+
+  function openMenu() {
+    navMenu.classList.add('open');
+    overlay.classList.add('show');
+    burger.classList.add('open');
+    burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-label', 'Close navigation menu');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    navMenu.classList.remove('open');
+    overlay.classList.remove('show');
+    burger.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Open navigation menu');
+    document.body.style.overflow = '';
+  }
+
+  burger.addEventListener('click', () => {
+    burger.getAttribute('aria-expanded') === 'true' ? closeMenu() : openMenu();
+  });
+
+  overlay.addEventListener('click', closeMenu);
+
+  // Close on any nav link tap
+  navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+  // Close on Escape key
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+  // ── Active nav highlight ──────────────────────────────────────────
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a:not(.nav-cta)');
+  const onScroll = () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 90) current = s.id; });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+</body>
+</html>
